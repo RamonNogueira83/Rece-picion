@@ -46,6 +46,15 @@ class Agendamento(models.Model):
         verbose_name = "Agendamento"
         verbose_name_plural = "Agendamentos"
         ordering = ["data_hora"]
+        constraints = [
+            # O banco recusa dois agendamentos ativos no mesmo horário da mesma
+            # clínica, mesmo quando duas requisições chegam ao mesmo tempo.
+            models.UniqueConstraint(
+                fields=["clinica", "data_hora"],
+                condition=~models.Q(status="cancelado"),
+                name="agendamento_unico_por_horario_ativo",
+            ),
+        ]
 
     def __str__(self):
         clinica_str = f" [{self.clinica.nome}]" if self.clinica else ""
